@@ -38,8 +38,6 @@ _CLOUD_MANUAL_SCHEMA = vol.Schema(
     }
 )
 
-_CLOUD_CODE_SCHEMA = vol.Schema({vol.Required("callback_url"): str})
-
 
 class IVTConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
@@ -53,6 +51,8 @@ class IVTConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="user",
             menu_options={"local": "Local HTTP (IP-module)", "cloud": "Bosch Cloud (K30 RF)"},
         )
+
+    # ── Local ─────────────────────────────────────────────────────────────────
 
     async def async_step_local(self, user_input=None):
         errors: dict[str, str] = {}
@@ -78,6 +78,8 @@ class IVTConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="local", data_schema=_LOCAL_SCHEMA, errors=errors
         )
 
+    # ── Cloud: choose auth method ─────────────────────────────────────────────
+
     async def async_step_cloud(self, user_input=None):
         return self.async_show_menu(
             step_id="cloud",
@@ -86,6 +88,8 @@ class IVTConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "cloud_manual": "Paste tokens manually",
             },
         )
+
+    # ── Cloud OAuth: step A — enter device ID ────────────────────────────────
 
     async def async_step_cloud_oauth(self, user_input=None):
         errors: dict[str, str] = {}
@@ -99,9 +103,27 @@ class IVTConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
+    # ── Cloud OAuth: step B — show auth URL, collect callback URL ────────────
+    #
+    # The auth URL is injected as a pre-filled field so it is always visible
+    # in the HA UI regardless of whether strings.json is loaded.
+    # The user copies it, logs in, copies the redirect URL and pastes it back.
+
     async def async_step_cloud_oauth_callback(self, user_input=None):
         errors: dict[str, str] = {}
+
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    "step1_open_this_url_in_browser",
+                    default=self._auth_url,
+                ): str,
+                vol.Required("callback_url"): str,
+            }
+        )
+
         if user_input is not None:
+            # Ignore the display-only auth URL field; only use callback_url
             try:
                 code = IVTCloudApi.extract_code(user_input["callback_url"])
                 api = await IVTCloudApi.exchange_code(code, self._device_id)
@@ -123,12 +145,14 @@ class IVTConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                         CONF_TOKEN_EXPIRES_AT: snap["expires_at"],
                     },
                 )
+
         return self.async_show_form(
             step_id="cloud_oauth_callback",
-            data_schema=_CLOUD_CODE_SCHEMA,
+            data_schema=schema,
             errors=errors,
-            description_placeholders={"auth_url": self._auth_url},
         )
+
+    # ── Cloud manual ──────────────────────────────────────────────────────────
 
     async def async_step_cloud_manual(self, user_input=None):
         errors: dict[str, str] = {}

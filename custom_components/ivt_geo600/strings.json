@@ -1,0 +1,59 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "IVT Geo 600 – välj anslutningstyp",
+        "menu_options": {
+          "local": "Local HTTP (äldre IP-modul)",
+          "cloud": "Bosch Cloud (K30 RF WiFi)"
+        }
+      },
+      "local": {
+        "title": "Local HTTP – anslutningsinställningar",
+        "data": {
+          "host": "IP-adress",
+          "port": "Port",
+          "token": "Token (från klistermärket, bindestreck tas bort automatiskt)",
+          "password": "Lösenord (satt i IVT Anywhere-appen)"
+        }
+      },
+      "cloud": {
+        "title": "Bosch Cloud (K30 RF) – autentisering",
+        "menu_options": {
+          "cloud_oauth": "Logga in med Bosch SingleKey ID (webbläsare)",
+          "cloud_manual": "Klistra in tokens manuellt"
+        }
+      },
+      "cloud_oauth": {
+        "title": "Steg 1 – ange Device ID",
+        "description": "Ange gateway-serienumret (Device ID) som finns på klistermärket på K30-modulen.",
+        "data": {
+          "device_id": "Device ID (gateway-serienummer)"
+        }
+      },
+      "cloud_oauth_callback": {
+        "title": "Steg 2 – logga in och klistra in redirect-URL",
+        "description": "**1.** Öppna länken nedan i din webbläsare och logga in med ditt Bosch SingleKey ID:\n\n```\n{auth_url}\n```\n\n**2.** Efter inloggning försöker webbläsaren öppna en app-länk. Kopiera hela URL:en från adressfältet (den börjar med `com.bosch.tt.dashtt.pointt://`).\n\n**3.** Klistra in den kopierade URL:en i fältet nedan.",
+        "data": {
+          "callback_url": "Redirect-URL från webbläsaren"
+        }
+      },
+      "cloud_manual": {
+        "title": "Klistra in tokens manuellt",
+        "description": "Hämta tokens med bosch-thermostat-client-python CLI – de sparas i `tokens.json`.",
+        "data": {
+          "device_id": "Device ID (gateway-serienummer)",
+          "access_token": "Access token",
+          "refresh_token": "Refresh token (valfritt men rekommenderas)"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Kunde inte ansluta. Kontrollera IP-adress, token och lösenord.",
+      "invalid_auth": "Ogiltig autentisering. Kontrollera att du kopierade hela redirect-URL:en."
+    },
+    "abort": {
+      "already_configured": "Enheten är redan konfigurerad."
+    }
+  }
+}
